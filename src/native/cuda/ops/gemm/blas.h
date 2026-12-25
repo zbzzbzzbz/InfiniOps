@@ -55,7 +55,8 @@ class BlasGemm : public Gemm {
     const void* beta_ptr{GetBetaPtr(beta_value, y.dtype())};
     auto compute_type =
         BlasUtils<Backend::kDeviceType>::GetComputeType(y.dtype());
-    if constexpr (Backend::kDeviceType == Device::Type::kNvidia) {
+    if constexpr (Backend::kDeviceType == Device::Type::kNvidia ||
+                  Backend::kDeviceType == Device::Type::kMetax) {
       compute_type = BlasUtils<Backend::kDeviceType>::GetComputeType(
           y.dtype(), fp32_precision(a, b, y));
     }

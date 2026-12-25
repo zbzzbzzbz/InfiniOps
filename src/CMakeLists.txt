@@ -478,6 +478,11 @@ if(WITH_METAX)
     target_sources(infiniops PRIVATE ${METAX_SOURCES})
 
     target_include_directories(infiniops PUBLIC "${MACA_PATH}/include")
+    # The MACA CUDA compatibility headers emit wcuda* runtime calls.
+    find_library(MACA_CUDA_RUNTIME_LIB NAMES runtime_cu
+        HINTS "${MACA_PATH}/lib" "${MACA_PATH}/lib64" REQUIRED)
+    target_link_libraries(infiniops PRIVATE ${MACA_CUDA_RUNTIME_LIB})
+
     target_link_libraries(infiniops PUBLIC 
         ${MACA_RUNTIME_LIB} 
         ${MACA_DNN_LIB} 
