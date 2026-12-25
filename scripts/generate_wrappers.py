@@ -2309,6 +2309,7 @@ if __name__ == "__main__":
         help="Include Triton backend implementations.",
     )
 
+    parser.add_argument("--extra-cxx-ops", nargs="+", default=[])
     args = parser.parse_args()
 
     for directory in (_BINDINGS_DIR, _GENERATED_SRC_DIR, _INCLUDE_DIR):
@@ -2398,8 +2399,22 @@ if __name__ == "__main__":
     _write_text_if_changed(dispatch_header_path, dispatch_header)
     expected_binding_files.add(dispatch_header_path)
 
+    # Preserve the public C++ signatures for optional operators. With no
+    # providers the normal dispatcher rejects execution and CanMake is false.
+    # Do not register a backend or expose these through Python or the C API.
+    extra_names = sorted(set(args.extra_cxx_ops).difference(op_names))
+    extra_definitions = []
+    for name in extra_names:
+        if not name.isidentifier():
+            parser.error(f"Invalid C++ operator name: {name}")
+        artifact = _generate_op_artifacts((name, ()))
+        call_instantiation_declarations.extend(
+            artifact["call_instantiation_declarations"]
+        )
+        extra_definitions.extend(artifact["call_instantiation_definitions"])
+
     call_instantiation_header = _generate_operator_call_instantiation_header(
-        op_names, call_instantiation_declarations
+        op_names + extra_names, call_instantiation_declarations
     )
     (_INCLUDE_DIR / "infini").mkdir(exist_ok=True)
     call_instantiation_header_path = (
@@ -2443,6 +2458,8 @@ if __name__ == "__main__":
             for artifact in batch
             for definition in artifact["call_instantiation_definitions"]
         ]
+        if dispatch_batch_index == 0:
+            call_instantiation_definitions.extend(extra_definitions)
         call_instantiation_source = _generate_operator_call_instantiation_source(
             args.devices,
             impl_paths,

@@ -1483,6 +1483,11 @@ if(GENERATE_OPERATOR_CALL_INSTANTIATIONS OR GENERATE_PYTHON_BINDINGS)
     # failures.
 
     set(GENERATOR_ARGS --devices ${DEVICE_LIST})
+    set(INFINIOPS_EXTRA_CXX_OPS "" CACHE STRING
+        "Additional C++ operator contracts to expose even without a provider")
+    if(INFINIOPS_EXTRA_CXX_OPS)
+        list(APPEND GENERATOR_ARGS --extra-cxx-ops ${INFINIOPS_EXTRA_CXX_OPS})
+    endif()
     if(_infini_ops_ops_config)
         list(APPEND GENERATOR_ARGS
             --ops-config "${_infini_ops_ops_config}")
